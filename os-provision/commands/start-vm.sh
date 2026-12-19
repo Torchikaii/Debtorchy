@@ -3,7 +3,7 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
-ISO="$SCRIPT_DIR/debtorchy.iso"
+ISO="${ISO:-$SCRIPT_DIR/debtorchy.iso}"
 VM_NAME="debtorchy"
 VM_MAC="52:54:00:de:b0:01"
 VM_IP="192.168.122.100"

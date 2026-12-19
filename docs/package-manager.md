@@ -19,7 +19,7 @@ The package manager pre-fetches everything onto the NAS. During provisioning, `l
 ```
 package-manager/
 ├── apt/
-│   ├── conf/distributions      # reprepro config (targets bookworm)
+│   ├── conf/distributions      # reprepro config (targets trixie)
 │   ├── packages.list            # apt packages to cache (42 packages)
 │   ├── external-repos.list      # Docker, GitHub CLI, HashiCorp repos
 │   ├── fetch.sh                 # Download all packages + build local repo
@@ -41,13 +41,13 @@ Run on a machine with internet access:
 
 ```bash
 # 1. Cache all apt packages + dependencies
-bash package-manager/apt/fetch.sh
+bash package-manager/apt/sync.sh
 
 # 2. Cache non-apt binaries
 bash package-manager/binaries/fetch.sh
 ```
 
-**What `apt/fetch.sh` does:**
+**What `apt/sync.sh` does:**
 1. Mounts NAS via SMB
 2. Temporarily adds external repos (Docker, GitHub CLI, HashiCorp)
 3. Resolves full dependency closures for all packages in `packages.list`
@@ -67,7 +67,7 @@ bash package-manager/binaries/fetch.sh
 When upstream packages change:
 
 ```bash
-bash package-manager/apt/update.sh
+bash package-manager/apt/sync.sh
 ```
 
 This compares upstream versions against the local cache and only downloads what's outdated. Non-apt binaries must be re-fetched manually via `binaries/fetch.sh`.
@@ -82,7 +82,7 @@ This compares upstream versions against the local cache and only downloads what'
 │   ├── conf/distributions
 │   ├── db/
 │   ├── pool/main/             # All cached .deb files
-│   └── dists/bookworm/        # APT metadata
+│   └── dists/trixie/        # APT metadata
 └── binaries/                  # Cached non-apt binaries
     ├── starship/
     │   └── starship           # Binary
@@ -107,7 +107,7 @@ sudo mount -t cifs //192.168.1.97/nas2 /mnt/NAS2 \
     -o credentials=$HOME/.smbcredentials-nas2,...
 
 # Add local repo as APT source
-echo "deb [trusted=yes] file:///mnt/NAS2/.../apt-repo bookworm main" \
+echo "deb [trusted=yes] file:///mnt/NAS2/.../apt-repo trixie main" \
     > /etc/apt/sources.list.d/debtorchy-local.list
 
 # Pin at priority 900 (preferred over internet)

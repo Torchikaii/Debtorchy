@@ -26,6 +26,16 @@ every part of it works properly.
 └── docs/              Documentation
 ```
 
+### Tests
+
+Run the static checks and unit tests locally or in CI:
+
+```bash
+bash tests/run.sh
+```
+
+See [tests/README.md](tests/README.md) for the test layers.
+
 ### Prerequisites
 
 - A NAS with SMB access (for offline packages and asset sync)

@@ -43,61 +43,15 @@ cp -a "$SCRIPT_DIR/os-provision" "$TMP_ISO/os-provision"
 cp -a "$SCRIPT_DIR/package-manager" "$TMP_ISO/package-manager"
 
 echo "Baking credentials into preseed"
-python3 - "$TMP_ISO/preseed.cfg" << 'PYEOF'
-import os, re, sys
-
-path = sys.argv[1]
-root_pass = os.environ.get('ROOT_PASS', '')
-pc_pass = os.environ.get('PC_PASS', '')
-nas_user = os.environ.get('NAS_USER', '')
-nas_pass = os.environ.get('NAS_PASS', '')
-
-with open(path) as f:
-    content = f.read()
-
-def shell_quote_single(s):
-    return "'" + s.replace("'", "'\\''") + "'"
-
-content = re.sub(r'(d-i passwd/root-password password ).*', lambda m: m.group(1) + root_pass, content)
-content = re.sub(r'(d-i passwd/root-password-again password ).*', lambda m: m.group(1) + root_pass, content)
-content = re.sub(r'(d-i passwd/user-password password ).*', lambda m: m.group(1) + pc_pass, content)
-content = re.sub(r'(d-i passwd/user-password-again password ).*', lambda m: m.group(1) + pc_pass, content)
-
-def check(name, value, reject_trailing_backslash=False):
-    for ch in value:
-        if not (0x20 <= ord(ch) <= 0x7e):
-            sys.exit(f"Error: {name} contains non-printable or non-ASCII characters; not baking credentials")
-    if reject_trailing_backslash and value.endswith('\\'):
-        sys.exit(f"Error: {name} ends with a backslash, which would corrupt the preseed line continuation; not baking credentials")
-
-check('root password', root_pass, True)
-check('pc password', pc_pass, True)
-check('NAS username', nas_user)
-check('NAS password', nas_pass)
-
-if nas_user and nas_pass:
-    creds = (
-        "printf 'username=%s\\npassword=%s\\n' "
-        + shell_quote_single(nas_user) + " " + shell_quote_single(nas_pass)
-        + " > /target/home/pc/.smbcredentials-nas2; "
-        + "chown pc:pc /target/home/pc/.smbcredentials-nas2; "
-        + "chmod 600 /target/home/pc/.smbcredentials-nas2; "
-    )
-    content = content.replace('@@NAS_CREDS@@', creds)
-else:
-    content = '\n'.join(line for line in content.split('\n') if '@@NAS_CREDS@@' not in line)
-
-with open(path, 'w') as f:
-    f.write(content)
-PYEOF
+python3 "$SCRIPT_DIR/os-provision/commands/bake-preseed.py" "$TMP_ISO/preseed.cfg"
 
 echo "Regenerating package index"
 cd "$TMP_ISO"
 apt-ftparchive packages pool/main | awk 'BEGIN{RS=""; ORS="\n\n"} { if (match($0, /Filename: [^\n]*\.deb/)) print $0 }' > dists/trixie/main/binary-amd64/Packages
 gzip -k -9 -f dists/trixie/main/binary-amd64/Packages
 apt-ftparchive release \
-    -o APT::FTPArchive::Release::Origin=Debian \
-    -o APT::FTPArchive::Release::Label=Debian \
+    -o APT::FTPArchive::Release::Origin=Debtorchy-Local \
+    -o APT::FTPArchive::Release::Label=Debtorchy-Local \
     -o APT::FTPArchive::Release::Suite=stable \
     -o APT::FTPArchive::Release::Version=13.4 \
     -o APT::FTPArchive::Release::Codename=trixie \
@@ -105,8 +59,8 @@ apt-ftparchive release \
     -o APT::FTPArchive::Release::Architecture=amd64 \
     dists/trixie/main/binary-amd64 > dists/trixie/main/binary-amd64/Release
 apt-ftparchive release \
-    -o APT::FTPArchive::Release::Origin=Debian \
-    -o APT::FTPArchive::Release::Label=Debian \
+    -o APT::FTPArchive::Release::Origin=Debtorchy-Local \
+    -o APT::FTPArchive::Release::Label=Debtorchy-Local \
     -o APT::FTPArchive::Release::Suite=stable \
     -o APT::FTPArchive::Release::Version=13.4 \
     -o APT::FTPArchive::Release::Codename=trixie \
@@ -122,7 +76,7 @@ echo "Building $OUTPUT"
 xorriso \
   -as mkisofs \
   -r -J -joliet-long \
-  -V "Debian Netinst" \
+  -V "DEBTORCHY" \
   -b isolinux/isolinux.bin \
   -c isolinux/boot.cat \
   -no-emul-boot \

@@ -7,9 +7,7 @@ chown -R pc:pc /home/pc || echo "WARNING: chown /home/pc before provisioning fai
 MAIN_SCRIPT="${MAIN_SCRIPT:-/home/pc/repos/Debtorchy/os-provision/main.sh}"
 
 main_status=0
-if ! bash "$MAIN_SCRIPT"; then
-    main_status=$?
-fi
+bash "$MAIN_SCRIPT" || main_status=$?
 
 chown -R pc:pc /home/pc || echo "WARNING: chown /home/pc after provisioning failed" >&2
 

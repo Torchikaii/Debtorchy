@@ -43,7 +43,7 @@ before downloading from internet.
 ```
 package-manager/
 ├── apt/
-│   ├── distributions          # reprepro config (Debian bookworm target)
+│   ├── distributions          # reprepro config (Debian trixie target)
 │   ├── packages.list          # list of apt packages to cache
 │   ├── external-repos.list    # docker, gh, hashicorp repo definitions
 │   └── sync.sh               # check versions, download only missing/outdated, build repo
@@ -65,7 +65,7 @@ All scripts reuse shared utilities from `os-provision/commands/`:
 │   ├── conf/distributions
 │   ├── db/
 │   ├── pool/main/
-│   └── dists/bookworm/
+│   └── dists/trixie/
 └── binaries/                  # cached non-apt binaries
     ├── starship/
     ├── opencode/

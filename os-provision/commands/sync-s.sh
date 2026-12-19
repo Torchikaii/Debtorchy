@@ -3,7 +3,7 @@
 source "$(dirname "$0")/mount.sh"
 
 SOURCE_FILE="$TARGET_DIR/main-subset/s/main.kdbx"
-DEST_FILE="$HOME/Desktop/main.kbdx"
+DEST_FILE="$HOME/Desktop/main.kdbx"
 
 if [ ! -f "$SOURCE_FILE" ]; then
     echo "ERROR: $SOURCE_FILE not found on NAS"

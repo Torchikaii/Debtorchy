@@ -10,7 +10,7 @@ source "$SCRIPT_DIR/mount.sh"
 
 LOCAL_REPO_LIST="/etc/apt/sources.list.d/debtorchy-local.list"
 LOCAL_REPO_PIN="/etc/apt/preferences.d/debtorchy-local"
-NAS_PACKAGES="$TARGET_DIR/homelab-assets/Debtorchy-assets/packages"
+NAS_PACKAGES="${NAS_PACKAGES:-$TARGET_DIR/homelab-assets/Debtorchy-assets/packages}"
 APT_REPO_DIR="$NAS_PACKAGES/apt-repo"
 BINARIES_LIST="$REPO_ROOT/package-manager/binaries/binaries.list"
 
@@ -26,7 +26,7 @@ fi
 
 log "Configuring APT to use local repo"
 
-echo "deb [trusted=yes] file://$APT_REPO_DIR bookworm main" | sudo tee "$LOCAL_REPO_LIST" >/dev/null
+echo "deb [trusted=yes] file://$APT_REPO_DIR trixie main" | sudo tee "$LOCAL_REPO_LIST" >/dev/null
 
 sudo tee "$LOCAL_REPO_PIN" >/dev/null << 'EOF'
 Package: *
@@ -39,7 +39,7 @@ sudo apt-get update -qq || log "apt-get update: some sources failed"
 
 log "Installing non-apt binaries from NAS cache"
 
-while IFS='|' read -r name url type; do
+while IFS='|' read -r name _ type; do
     [[ "$name" =~ ^#.*$ || -z "$name" ]] && continue
 
     case "$type" in
@@ -99,7 +99,9 @@ while IFS='|' read -r name url type; do
             fi
             ;;
         deb)
-            if dpkg -s "$name" >/dev/null 2>&1; then
+            pkg_name="$name"
+            [ "$name" = "brave" ] && pkg_name="brave-browser"
+            if dpkg -s "$pkg_name" >/dev/null 2>&1; then
                 log "$name: already installed, skipping"
                 continue
             fi

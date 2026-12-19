@@ -29,7 +29,7 @@ fi
 
 if ! mountpoint -q "$MOUNT_POINT" 2>/dev/null; then
     sudo mount -t cifs "$SERVER" "$MOUNT_POINT" \
-        -o credentials="$CREDENTIALS",uid=$(id -u),gid=$(id -g),iocharset=utf8,vers=3.0
+        -o credentials="$CREDENTIALS",uid="$(id -u)",gid="$(id -g)",iocharset=utf8,vers=3.0
 fi
 
-cd "$TARGET_DIR"
+cd "$TARGET_DIR" || exit 1

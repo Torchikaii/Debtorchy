@@ -40,7 +40,7 @@ if mountpoint -q "$MOUNT_POINT" 2>/dev/null; then
         echo "WARNING: NAS mount stale (server unreachable), treating as unavailable"
     fi
 elif sudo mount -t cifs "$SERVER" "$MOUNT_POINT" \
-    -o credentials="$CREDENTIALS",uid=$(id -u),gid=$(id -g),iocharset=utf8,vers=3.0 2>/dev/null; then
+    -o credentials="$CREDENTIALS",uid="$(id -u)",gid="$(id -g)",iocharset=utf8,vers=3.0 2>/dev/null; then
     NAS_MOUNTED=true
 else
     echo "WARNING: NAS unreachable, continuing without local cache"

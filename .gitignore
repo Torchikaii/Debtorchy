@@ -1,5 +1,8 @@
 *.swp
 *.netrwhist
+__pycache__/
+*.pyc
+tests/e2e/mnt/
 
 *.iso
 debian-iso-extracted

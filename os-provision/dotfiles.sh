@@ -4,7 +4,7 @@ source "$(dirname "$0")/commands/logging.sh"
 
 log "dotfiles.sh running"
 
-HOME_DIR="/home/pc"
+HOME_DIR="${HOME_DIR:-/home/pc}"
 
 # alacritty
 mkdir -p "$HOME_DIR/.config/alacritty"

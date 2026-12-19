@@ -77,7 +77,7 @@ log "Checking package status against local repo"
 
 REPREPRO_LIST=""
 if [ -d "$APT_REPO_DIR/dists" ]; then
-    REPREPRO_LIST=$(reprepro -b "$APT_REPO_DIR" list bookworm 2>/dev/null)
+    REPREPRO_LIST=$(reprepro -b "$APT_REPO_DIR" list trixie 2>/dev/null)
 fi
 
 MISSING=""
@@ -145,14 +145,14 @@ cp "$SCRIPT_DIR/distributions" "$APT_REPO_DIR/conf/distributions"
 
 if [ -d "$APT_REPO_DIR/db" ]; then
     log "Updating existing repo"
-    reprepro -b "$APT_REPO_DIR" includedeb bookworm "$STAGING_DIR/debs"/*.deb 2>/dev/null || true
+    reprepro -b "$APT_REPO_DIR" includedeb trixie "$STAGING_DIR/debs"/*.deb 2>/dev/null || true
 else
     log "Creating new repo"
-    reprepro -b "$APT_REPO_DIR" includedeb bookworm "$STAGING_DIR/debs"/*.deb
+    reprepro -b "$APT_REPO_DIR" includedeb trixie "$STAGING_DIR/debs"/*.deb
 fi
 
 log "Repository updated at $APT_REPO_DIR"
 log "Total packages in repo:"
-reprepro -b "$APT_REPO_DIR" list bookworm 2>/dev/null | wc -l
+reprepro -b "$APT_REPO_DIR" list trixie 2>/dev/null | wc -l
 
 log "=== apt/sync.sh completed ==="
